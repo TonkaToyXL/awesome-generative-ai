@@ -30,6 +30,11 @@ exclude = [
     '^https://www\.autodesk\.com/products/flow-studio$',
     '^https://promptbase\.com/$',
     '^https://flowgpt\.com/$',
+    '^https://bettersheets\.co/google-sheets-formula-generator$',
+    '^https://pricepertoken\.com/$',
+    '^https://gamma\.app/$',
+    '^https://www\.deeplearning\.ai/courses/chatgpt-prompt-eng$',
+    '^https://www\.deeplearning\.ai/courses/prompt-engineering-for-vision-models$',
     # These public sites consistently rate-limit automated checks.
     '^https://www\.scenario\.com/$',
     '^https://finchat\.io/$',
