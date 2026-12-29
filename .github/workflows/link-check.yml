@@ -5,21 +5,37 @@ on:
     paths:
       - "README.md"
       - "DISCOVERIES.md"
+      - ".github/workflows/link-check.yml"
+      - ".github/lychee.toml"
   workflow_dispatch:
   schedule:
     - cron: "0 6 * * 1"  # Monday 06:00 UTC
 
+permissions:
+  contents: read
+
 jobs:
   links:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          ruby-version: "3.2"
-      - run: gem install awesome_bot
-      - run: |
-          awesome_bot README.md DISCOVERIES.md \
-            --allow-redirect \
-            --request-delay 1 \
-            --skip-save-results
+          persist-credentials: false
+      - name: Check for duplicate Markdown URLs
+        shell: bash
+        run: |
+          status=0
+          for file in README.md DISCOVERIES.md; do
+            duplicates=$( { grep -oP '\]\(<?\Khttps?://[^)>[:space:]]+' "$file" || [ "$?" -eq 1 ]; } | LC_ALL=C sort | uniq -d)
+            if [ -n "$duplicates" ]; then
+              printf 'Duplicate URLs in %s:\n%s\n' "$file" "$duplicates"
+              status=1
+            fi
+          done
+          exit "$status"
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          token: ""
+          args: --config .github/lychee.toml README.md DISCOVERIES.md
